@@ -1,0 +1,2163 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ChapterOne Bookstore</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --bg: #0f0e0c;
+            --surface: #1a1814;
+            --surface2: #252219;
+            --border: #332f25;
+            --accent: #c9a84c;
+            --accent2: #e8c97a;
+            --text: #f0ead8;
+            --text-muted: #8a7f68;
+            --danger: #c0392b;
+            --success: #27ae60;
+            --radius: 10px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'DM Sans',sans-serif;
+            min-height: 100vh;
+        }
+
+        /* ===== NAVBAR ===== */
+        nav {
+            background: rgba(26,24,20,.97);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 68px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-family: 'Playfair Display',serif;
+            font-size: 1.5rem;
+            color: var(--accent);
+            font-weight: 900;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+            .logo span {
+                color: var(--text-muted);
+                font-size: .7rem;
+                display: block;
+                font-family: 'DM Sans',sans-serif;
+                font-weight: 300;
+                letter-spacing: 3px;
+                text-transform: uppercase;
+            }
+
+        .nav-search {
+            flex: 1;
+            max-width: 340px;
+            position: relative;
+        }
+
+            .nav-search input {
+                width: 100%;
+                background: var(--surface2);
+                border: 1px solid var(--border);
+                color: var(--text);
+                padding: .5rem 1rem .5rem 2.25rem;
+                border-radius: 20px;
+                font-family: 'DM Sans',sans-serif;
+                font-size: .85rem;
+                outline: none;
+                transition: .2s;
+            }
+
+                .nav-search input:focus {
+                    border-color: var(--accent);
+                }
+
+                .nav-search input::placeholder {
+                    color: var(--text-muted);
+                }
+
+        .nav-search-icon {
+            position: absolute;
+            left: .75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: .9rem;
+            pointer-events: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: .1rem;
+        }
+
+        .nav-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'DM Sans',sans-serif;
+            font-size: .82rem;
+            padding: .45rem .9rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: .2s;
+            white-space: nowrap;
+        }
+
+            .nav-btn:hover, .nav-btn.active {
+                background: var(--surface2);
+                color: var(--accent);
+            }
+
+            .nav-btn.admin-btn {
+                border: 1px solid var(--border);
+                color: var(--text-muted);
+            }
+
+                .nav-btn.admin-btn:hover, .nav-btn.admin-btn.active {
+                    border-color: var(--accent);
+                    color: var(--accent);
+                    background: rgba(201,168,76,.08);
+                }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .cart-btn {
+            background: var(--accent);
+            color: #0f0e0c;
+            border: none;
+            padding: .5rem 1.1rem;
+            border-radius: 6px;
+            font-family: 'DM Sans',sans-serif;
+            font-weight: 700;
+            font-size: .82rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: .4rem;
+            transition: .2s;
+            white-space: nowrap;
+        }
+
+            .cart-btn:hover {
+                background: var(--accent2);
+            }
+
+        #cart-count {
+            background: #0f0e0c;
+            color: var(--accent);
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: .7rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+
+        /* ===== PAGES ===== */
+        .page {
+            display: none;
+        }
+
+            .page.active {
+                display: block;
+                animation: fadeIn .3s ease;
+            }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            background: linear-gradient(135deg,#1c1608 0%,#0f0e0c 50%,#1a1205 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 6rem 3rem 5rem;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+            .hero::before {
+                content: '';
+                position: absolute;
+                top: -120px;
+                left: 50%;
+                transform: translateX(-50%);
+                width: 700px;
+                height: 500px;
+                border-radius: 50%;
+                background: radial-gradient(circle,rgba(201,168,76,.1) 0%,transparent 70%);
+                pointer-events: none;
+            }
+
+        .hero-tag {
+            display: inline-block;
+            background: rgba(201,168,76,.1);
+            border: 1px solid rgba(201,168,76,.3);
+            color: var(--accent);
+            font-size: .72rem;
+            letter-spacing: 3px;
+            padding: .35rem 1.1rem;
+            border-radius: 20px;
+            margin-bottom: 1.75rem;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-family: 'Playfair Display',serif;
+            font-size: clamp(2.5rem,6vw,4.5rem);
+            line-height: 1.1;
+            margin-bottom: 1.25rem;
+        }
+
+            .hero h1 em {
+                color: var(--accent);
+                font-style: normal;
+            }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 520px;
+            line-height: 1.8;
+            margin: 0 auto 2.5rem;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* ===== BUTTONS ===== */
+        .btn-primary {
+            background: var(--accent);
+            color: #0f0e0c;
+            padding: .75rem 1.75rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'DM Sans',sans-serif;
+            font-size: .95rem;
+            transition: .2s;
+        }
+
+            .btn-primary:hover {
+                background: var(--accent2);
+                transform: translateY(-2px);
+            }
+
+        .btn-outline {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: .75rem 1.75rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: 'DM Sans',sans-serif;
+            font-size: .95rem;
+            transition: .2s;
+        }
+
+            .btn-outline:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+
+        .btn-sm {
+            flex: 1;
+            padding: .4rem;
+            border: none;
+            border-radius: 6px;
+            font-family: 'DM Sans',sans-serif;
+            font-size: .75rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .15s;
+        }
+
+        .btn-add {
+            background: var(--accent);
+            color: #0f0e0c;
+        }
+
+            .btn-add:hover {
+                background: var(--accent2);
+            }
+
+            .btn-add:disabled {
+                background: var(--border);
+                color: var(--text-muted);
+                cursor: not-allowed;
+            }
+
+        .btn-edit {
+            background: var(--surface2);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+            .btn-edit:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+
+        .btn-del {
+            background: transparent;
+            color: var(--danger);
+            border: 1px solid var(--border);
+        }
+
+            .btn-del:hover {
+                border-color: var(--danger);
+                background: rgba(192,57,43,.1);
+            }
+
+        /* ===== HOME CONTENT ===== */
+        .home-content {
+            padding: 3rem 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill,minmax(160px,1fr));
+            gap: 1rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            text-align: center;
+            transition: .2s;
+        }
+
+            .stat-card:hover {
+                border-color: var(--accent);
+            }
+
+        .stat-icon {
+            font-size: 1.75rem;
+            margin-bottom: .5rem;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: .72rem;
+            letter-spacing: .5px;
+            margin-bottom: .25rem;
+            text-transform: uppercase;
+        }
+
+        .stat-value {
+            font-family: 'Playfair Display',serif;
+            font-size: 2rem;
+            color: var(--accent);
+        }
+
+        /* SECTION TITLES */
+        .section-title {
+            font-family: 'Playfair Display',serif;
+            font-size: 1.6rem;
+            margin-bottom: 1.5rem;
+        }
+
+            .section-title span {
+                color: var(--accent);
+            }
+
+            .section-title small {
+                color: var(--text-muted);
+                font-size: .82rem;
+                font-family: 'DM Sans',sans-serif;
+                display: block;
+                margin-top: .3rem;
+                font-weight: 400;
+            }
+
+        /* CATEGORIES */
+        .categories-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill,minmax(140px,1fr));
+            gap: 1rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .cat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+            .cat-card:hover {
+                border-color: var(--accent);
+                transform: translateY(-4px);
+                background: var(--surface2);
+                box-shadow: 0 8px 24px rgba(201,168,76,.08);
+            }
+
+        .cat-icon {
+            font-size: 2.2rem;
+            margin-bottom: .6rem;
+        }
+
+        .cat-name {
+            font-size: .88rem;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .cat-count {
+            font-size: .75rem;
+            color: var(--text-muted);
+            margin-top: .25rem;
+        }
+
+        /* BOOK CARDS */
+        .books-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fill,minmax(190px,1fr));
+            gap: 1.5rem;
+            margin-bottom: 3.5rem;
+        }
+
+        .book-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: .25s;
+        }
+
+            .book-card:hover {
+                border-color: var(--accent);
+                transform: translateY(-5px);
+                box-shadow: 0 16px 40px rgba(201,168,76,.1);
+            }
+
+        .book-cover {
+            height: 310px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+            background: var(--surface2);
+        }
+
+            .book-cover img {
+                width: 100%;
+                height: 100%;
+                object-fit: fill;
+                transition: .3s;
+            }
+
+        .book-card:hover .book-cover img {
+            transform: scale(1.05);
+        }
+
+        .book-cover-fallback {
+            font-size: 4rem;
+        }
+
+        .book-badge {
+            position: absolute;
+            top: .6rem;
+            left: .6rem;
+            font-size: .65rem;
+            font-weight: 700;
+            padding: .25rem .6rem;
+            border-radius: 4px;
+            z-index: 1;
+        }
+
+        .badge-hot {
+            background: #c0392b;
+            color: #fff;
+        }
+
+        .badge-new {
+            background: var(--accent);
+            color: #0f0e0c;
+        }
+
+        .badge-sold {
+            background: rgba(0,0,0,.7);
+            color: #fff;
+        }
+
+        .badge-low {
+            background: #e67e22;
+            color: #fff;
+        }
+
+        .book-info {
+            padding: 1rem;
+        }
+
+        .book-title {
+            font-family: 'Playfair Display',serif;
+            font-size: .95rem;
+            margin-bottom: .2rem;
+            line-height: 1.3;
+        }
+
+        .book-author {
+            color: var(--text-muted);
+            font-size: .78rem;
+            margin-bottom: .4rem;
+        }
+
+        .book-genre-tag {
+            display: inline-block;
+            background: rgba(201,168,76,.1);
+            color: var(--accent);
+            font-size: .68rem;
+            padding: .15rem .5rem;
+            border-radius: 3px;
+            margin-bottom: .5rem;
+        }
+
+        .book-rating {
+            color: #f39c12;
+            font-size: .82rem;
+            margin-bottom: .4rem;
+        }
+
+        .book-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: .5rem;
+        }
+
+        .book-price {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .in-stock {
+            color: var(--success);
+            font-size: .72rem;
+        }
+
+        .out-stock {
+            color: var(--danger);
+            font-size: .72rem;
+        }
+
+        .book-actions {
+            padding: .65rem .9rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: .4rem;
+        }
+
+        /* BOOK DETAIL MODAL */
+        .detail-modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0;
+            width: 100%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp .3s ease;
+        }
+
+        .detail-content {
+            display: grid;
+            grid-template-columns: 240px 1fr;
+            gap: 0;
+        }
+
+        .detail-image {
+            height: 100%;
+            min-height: 320px;
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 14px 0 0 14px;
+            overflow: hidden;
+        }
+
+            .detail-image img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .detail-image-fallback {
+            font-size: 6rem;
+        }
+
+        .detail-info {
+            padding: 2rem;
+        }
+
+            .detail-info h2 {
+                font-family: 'Playfair Display',serif;
+                font-size: 1.6rem;
+                margin-bottom: .4rem;
+                line-height: 1.2;
+            }
+
+            .detail-info .author {
+                color: var(--text-muted);
+                font-size: .9rem;
+                margin-bottom: .75rem;
+            }
+
+            .detail-info .rating {
+                color: #f39c12;
+                font-size: 1rem;
+                margin-bottom: .75rem;
+            }
+
+            .detail-info .price {
+                font-family: 'Playfair Display',serif;
+                font-size: 2rem;
+                color: var(--accent);
+                margin-bottom: .75rem;
+            }
+
+            .detail-info .desc {
+                color: var(--text-muted);
+                font-size: .88rem;
+                line-height: 1.7;
+                margin-bottom: 1.25rem;
+            }
+
+            .detail-info .stock-info {
+                font-size: .85rem;
+                margin-bottom: 1.5rem;
+            }
+
+        .detail-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+            .detail-close:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+
+        /* PAGE CONTENT */
+        .page-content {
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+            .section-header h2 {
+                font-family: 'Playfair Display',serif;
+                font-size: 1.75rem;
+            }
+
+                .section-header h2 span {
+                    color: var(--accent);
+                }
+
+        .toolbar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .search-wrap {
+            flex: 1;
+            min-width: 200px;
+            position: relative;
+        }
+
+            .search-wrap input {
+                width: 100%;
+                background: var(--surface);
+                border: 1px solid var(--border);
+                color: var(--text);
+                padding: .65rem 1rem .65rem 2.5rem;
+                border-radius: 8px;
+                font-family: 'DM Sans',sans-serif;
+                font-size: .9rem;
+                outline: none;
+                transition: .2s;
+            }
+
+                .search-wrap input:focus {
+                    border-color: var(--accent);
+                }
+
+        .search-icon {
+            position: absolute;
+            left: .75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        select.filter {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: .65rem 1rem;
+            border-radius: 8px;
+            font-family: 'DM Sans',sans-serif;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .books-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill,minmax(190px,1fr));
+            gap: 1.5rem;
+        }
+
+        /* CART */
+        .cart-empty {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .cart-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .cart-item-img {
+            width: 56px;
+            height: 72px;
+            border-radius: 6px;
+            object-fit: cover;
+            background: var(--surface2);
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            overflow: hidden;
+        }
+
+            .cart-item-img img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-title {
+            font-family: 'Playfair Display',serif;
+            font-size: 1rem;
+            margin-bottom: .2rem;
+        }
+
+        .cart-item-author {
+            color: var(--text-muted);
+            font-size: .8rem;
+        }
+
+        .qty-control {
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+        }
+
+        .qty-btn {
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: .15s;
+        }
+
+            .qty-btn:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+            }
+
+        .qty-num {
+            min-width: 28px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .cart-item-price {
+            color: var(--accent);
+            font-weight: 700;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .cart-remove {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: .25rem;
+        }
+
+            .cart-remove:hover {
+                color: var(--danger);
+            }
+
+        .cart-summary {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: .75rem;
+            color: var(--text-muted);
+            font-size: .9rem;
+        }
+
+            .summary-row.total {
+                color: var(--text);
+                font-weight: 700;
+                font-size: 1.1rem;
+                border-top: 1px solid var(--border);
+                padding-top: .75rem;
+                margin-top: .75rem;
+            }
+
+                .summary-row.total .amount {
+                    color: var(--accent);
+                }
+
+        /* ADMIN PANEL */
+        .admin-tabs {
+            display: flex;
+            gap: .5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0;
+        }
+
+        .admin-tab {
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            color: var(--text-muted);
+            font-family: 'DM Sans',sans-serif;
+            font-size: .875rem;
+            font-weight: 600;
+            padding: .75rem 1.25rem;
+            cursor: pointer;
+            transition: .2s;
+            margin-bottom: -1px;
+        }
+
+            .admin-tab:hover {
+                color: var(--text);
+            }
+
+            .admin-tab.active {
+                color: var(--accent);
+                border-bottom-color: var(--accent);
+            }
+
+        .admin-panel {
+            display: none;
+        }
+
+            .admin-panel.active {
+                display: block;
+                animation: fadeIn .2s ease;
+            }
+
+        .admin-table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius);
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--surface2);
+            padding: .9rem 1rem;
+            text-align: left;
+            font-size: .78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            white-space: nowrap;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+        }
+
+        td {
+            padding: .85rem 1rem;
+            border-top: 1px solid var(--border);
+            font-size: .875rem;
+            vertical-align: middle;
+        }
+
+        tr:hover td {
+            background: rgba(255,255,255,.02);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: .2rem .6rem;
+            border-radius: 4px;
+            font-size: .72rem;
+            font-weight: 600;
+        }
+
+        .badge-active {
+            background: rgba(39,174,96,.15);
+            color: var(--success);
+        }
+
+        .badge-warn {
+            background: rgba(192,57,43,.15);
+            color: var(--danger);
+        }
+
+        .badge-ok {
+            background: rgba(201,168,76,.12);
+            color: var(--accent);
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.8);
+            z-index: 200;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+            .modal-overlay.open {
+                display: flex;
+            }
+
+        .modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: slideUp .3s ease;
+            position: relative;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.5rem;
+        }
+
+            .modal-header h3 {
+                font-family: 'Playfair Display',serif;
+                font-size: 1.4rem;
+            }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.5rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+            .modal-close:hover {
+                color: var(--text);
+            }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+            .form-group label {
+                display: block;
+                font-size: .83rem;
+                color: var(--text-muted);
+                margin-bottom: .4rem;
+                letter-spacing: .3px;
+            }
+
+            .form-group input, .form-group select, .form-group textarea {
+                width: 100%;
+                background: var(--surface2);
+                border: 1px solid var(--border);
+                color: var(--text);
+                padding: .65rem .9rem;
+                border-radius: 8px;
+                font-family: 'DM Sans',sans-serif;
+                font-size: .9rem;
+                outline: none;
+                transition: .2s;
+            }
+
+                .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+                    border-color: var(--accent);
+                }
+
+            .form-group textarea {
+                resize: vertical;
+                min-height: 80px;
+            }
+
+            .form-group .error {
+                color: var(--danger);
+                font-size: .78rem;
+                margin-top: .3rem;
+                display: none;
+            }
+
+            .form-group.has-error input, .form-group.has-error select {
+                border-color: var(--danger);
+            }
+
+            .form-group.has-error .error {
+                display: block;
+            }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: .75rem;
+            margin-top: 1.5rem;
+            justify-content: flex-end;
+        }
+
+        /* ORDERS TABLE */
+        .order-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: .75rem;
+        }
+
+        .order-id {
+            font-size: .8rem;
+            color: var(--text-muted);
+        }
+
+        .order-status {
+            font-size: .75rem;
+            font-weight: 600;
+            padding: .25rem .6rem;
+            border-radius: 4px;
+            background: rgba(39,174,96,.15);
+            color: var(--success);
+        }
+
+        .order-items {
+            font-size: .875rem;
+            color: var(--text-muted);
+        }
+
+        .order-total {
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 1rem;
+            margin-top: .5rem;
+        }
+
+        /* FOOTER */
+        footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 3rem 2rem 1.5rem;
+            margin-top: 4rem;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit,minmax(180px,1fr));
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto 2rem;
+        }
+
+        .footer-brand .logo {
+            font-size: 1.3rem;
+            margin-bottom: .75rem;
+            display: block;
+        }
+
+        .footer-brand p {
+            color: var(--text-muted);
+            font-size: .83rem;
+            line-height: 1.7;
+            max-width: 220px;
+        }
+
+        .footer-col h4 {
+            font-family: 'Playfair Display',serif;
+            color: var(--accent);
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .footer-col ul {
+            list-style: none;
+        }
+
+            .footer-col ul li {
+                margin-bottom: .5rem;
+            }
+
+                .footer-col ul li a {
+                    color: var(--text-muted);
+                    text-decoration: none;
+                    font-size: .83rem;
+                    transition: .2s;
+                    cursor: pointer;
+                }
+
+                    .footer-col ul li a:hover {
+                        color: var(--accent);
+                    }
+
+        .footer-bottom {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: .78rem;
+            border-top: 1px solid var(--border);
+            padding-top: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* TOAST */
+        #toast {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 1rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            z-index: 500;
+            transform: translateY(100px);
+            opacity: 0;
+            transition: .3s;
+            max-width: 320px;
+            box-shadow: 0 8px 32px rgba(0,0,0,.5);
+        }
+
+            #toast.show {
+                transform: translateY(0);
+                opacity: 1;
+            }
+
+            #toast.success {
+                border-color: var(--success);
+            }
+
+            #toast.error {
+                border-color: var(--danger);
+            }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: var(--text-muted);
+            font-size: 1rem;
+        }
+
+        /* THUMB IN TABLE */
+        .book-thumb {
+            width: 36px;
+            height: 46px;
+            border-radius: 4px;
+            object-fit: cover;
+            background: var(--surface2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            overflow: hidden;
+        }
+
+            .book-thumb img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+            }
+
+        @media(max-width:768px) {
+            nav {
+                padding: 0 1rem;
+                gap: .5rem;
+            }
+
+            .nav-search {
+                display: none;
+            }
+
+            .hero {
+                padding: 3.5rem 1.5rem 3rem;
+            }
+
+            .home-content, .page-content {
+                padding: 1.25rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-content {
+                grid-template-columns: 1fr;
+            }
+
+            .detail-image {
+                min-height: 200px;
+                border-radius: 14px 14px 0 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav>
+        <div class="logo" onclick="showPage('home')">ChapterOne <span>BOOKSTORE</span></div>
+        <div class="nav-search">
+            <span class="nav-search-icon">🔍</span>
+            <input type="text" id="nav-search-input" placeholder="Search books by title or author…" oninput="navSearch()" />
+        </div>
+        <div class="nav-links">
+            <button class="nav-btn active" onclick="showPage('home',this)">Home</button>
+            <button class="nav-btn" onclick="showPage('shop',this)">Shop</button>
+            <button class="nav-btn" onclick="showPage('categories',this)">Categories</button>
+            <button class="nav-btn" onclick="showPage('orders',this)">Orders</button>
+            <button class="nav-btn admin-btn" onclick="showPage('admin',this)">⚙️ Admin</button>
+        </div>
+        <div class="nav-right">
+            <button class="cart-btn" onclick="showPage('cart',null)">🛒 Cart <span id="cart-count">0</span></button>
+        </div>
+    </nav>
+
+    <!-- ===== HOME PAGE ===== -->
+    <div id="page-home" class="page active">
+        <div class="hero">
+            <div class="hero-tag">✨ Welcome to ChapterOne</div>
+            <h1>Discover stories that<br /><em>inspire, educate,</em><br />and transform.</h1>
+            <p>Thousands of titles across every genre — from timeless classics to modern bestsellers. Your next great read is just a click away.</p>
+            <div class="hero-btns">
+                <button class="btn-primary" onclick="showPage('shop',document.querySelectorAll('.nav-btn')[1])">Browse All Books</button>
+                <button class="btn-outline" onclick="showPage('categories',document.querySelectorAll('.nav-btn')[2])">Explore Categories</button>
+            </div>
+        </div>
+
+        <div class="home-content">
+            <!-- STATS -->
+            <div class="stats-grid">
+                <div class="stat-card"><div class="stat-icon">📚</div><div class="stat-label">Total Books</div><div class="stat-value" id="stat-total">0</div></div>
+                <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">In Stock</div><div class="stat-value" id="stat-instock">0</div></div>
+                <div class="stat-card"><div class="stat-icon">🏷️</div><div class="stat-label">Categories</div><div class="stat-value">5</div></div>
+                <div class="stat-card"><div class="stat-icon">🛒</div><div class="stat-label">Cart Items</div><div class="stat-value" id="stat-cart">0</div></div>
+            </div>
+
+            <!-- CATEGORIES -->
+            <div class="section-title">Browse by <span>Category</span><small>Find your perfect genre</small></div>
+            <div class="categories-grid">
+                <div class="cat-card" onclick="filterByGenre('Fiction')"><div class="cat-icon">📖</div><div class="cat-name">Fiction</div><div class="cat-count" id="cat-fiction">0 books</div></div>
+                <div class="cat-card" onclick="filterByGenre('Non-Fiction')"><div class="cat-icon">📚</div><div class="cat-name">Non-Fiction</div><div class="cat-count" id="cat-nonfiction">0 books</div></div>
+                <div class="cat-card" onclick="filterByGenre('Science')"><div class="cat-icon">🔬</div><div class="cat-name">Science</div><div class="cat-count" id="cat-science">0 books</div></div>
+                <div class="cat-card" onclick="filterByGenre('History')"><div class="cat-icon">🏛️</div><div class="cat-name">History</div><div class="cat-count" id="cat-history">0 books</div></div>
+                <div class="cat-card" onclick="filterByGenre('Technology')"><div class="cat-icon">💻</div><div class="cat-name">Technology</div><div class="cat-count" id="cat-tech">0 books</div></div>
+            </div>
+
+            <!-- FEATURED -->
+            <div class="section-title">⭐ Featured <span>Books</span><small>Hand-picked titles just for you</small></div>
+            <div class="books-row" id="featured-books"><div class="loading">⏳ Loading...</div></div>
+
+            <!-- BESTSELLERS -->
+            <div class="section-title">🔥 Best <span>Sellers</span><small>Most popular this week</small></div>
+            <div class="books-row" id="bestseller-books"><div class="loading">⏳ Loading...</div></div>
+        </div>
+
+        <footer>
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <span class="logo">ChapterOne <span style="color:var(--text-muted);font-size:.7rem;display:block;font-family:'DM Sans',sans-serif;font-weight:300;letter-spacing:3px">BOOKSTORE</span></span>
+                    <p>Your trusted destination for books of every kind. Read more, learn more, live more.</p>
+                </div>
+                <div class="footer-col">
+                    <h4>Quick Links</h4><ul>
+                        <li><a onclick="showPage('home',document.querySelectorAll('.nav-btn')[0])">Home</a></li>
+                        <li><a onclick="showPage('shop',document.querySelectorAll('.nav-btn')[1])">Shop</a></li>
+                        <li><a onclick="showPage('categories',document.querySelectorAll('.nav-btn')[2])">Categories</a></li>
+                        <li><a onclick="showPage('orders',document.querySelectorAll('.nav-btn')[3])">Orders</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Genres</h4><ul>
+                        <li><a onclick="filterByGenre('Fiction')">Fiction</a></li>
+                        <li><a onclick="filterByGenre('Non-Fiction')">Non-Fiction</a></li>
+                        <li><a onclick="filterByGenre('Science')">Science</a></li>
+                        <li><a onclick="filterByGenre('History')">History</a></li>
+                        <li><a onclick="filterByGenre('Technology')">Technology</a></li>
+                    </ul>
+                </div>
+                <div class="footer-col">
+                    <h4>Support</h4><ul>
+                        <li><a>About Us</a></li>
+                        <li><a>Contact</a></li>
+                        <li><a>Privacy Policy</a></li>
+                        <li><a>Terms of Service</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">© 2026 ChapterOne Bookstore. All rights reserved. Made with ❤️ for book lovers.</div>
+        </footer>
+    </div>
+
+    <!-- ===== SHOP PAGE ===== -->
+    <div id="page-shop" class="page">
+        <div class="page-content">
+            <div class="section-header">
+                <h2>All <span>Books</span></h2>
+            </div>
+            <div class="toolbar">
+                <div class="search-wrap">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="search-input" placeholder="Search by title or author…" oninput="renderShop()" />
+                </div>
+                <select class="filter" id="genre-filter" onchange="renderShop()">
+                    <option value="">All Genres</option>
+                    <option>Fiction</option>
+                    <option>Non-Fiction</option>
+                    <option>Science</option>
+                    <option>History</option>
+                    <option>Technology</option>
+                </select>
+                <select class="filter" id="stock-filter" onchange="renderShop()">
+                    <option value="">All Stock</option>
+                    <option value="in">In Stock</option>
+                    <option value="out">Out of Stock</option>
+                </select>
+            </div>
+            <div id="shop-grid" class="books-grid"><div class="loading">⏳ Loading books...</div></div>
+        </div>
+    </div>
+
+    <!-- ===== CATEGORIES PAGE ===== -->
+    <div id="page-categories" class="page">
+        <div class="page-content">
+            <div class="section-header"><h2>Browse by <span>Category</span></h2></div>
+            <div class="toolbar">
+                <select class="filter" id="cat-genre-filter" onchange="renderCategories()">
+                    <option value="">All Genres</option>
+                    <option>Fiction</option>
+                    <option>Non-Fiction</option>
+                    <option>Science</option>
+                    <option>History</option>
+                    <option>Technology</option>
+                </select>
+            </div>
+            <div id="cat-label" style="margin-bottom:1.25rem;color:var(--text-muted);font-size:.875rem;"></div>
+            <div id="cat-grid" class="books-grid"><div class="loading">⏳ Loading...</div></div>
+        </div>
+    </div>
+
+    <!-- ===== ORDERS PAGE (Customer) ===== -->
+    <div id="page-orders" class="page">
+        <div class="page-content">
+            <div class="section-header"><h2>My <span>Orders</span></h2></div>
+            <div id="orders-list">
+                <div style="text-align:center;padding:4rem;color:var(--text-muted)">
+                    <div style="font-size:4rem;margin-bottom:1rem">📦</div>
+                    <div style="font-size:1.1rem;margin-bottom:.5rem">No orders yet!</div>
+                    <div style="font-size:.875rem;margin-bottom:2rem">Your completed purchases will appear here.</div>
+                    <button class="btn-primary" onclick="showPage('shop',document.querySelectorAll('.nav-btn')[1])">Start Shopping</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== CART PAGE ===== -->
+    <div id="page-cart" class="page">
+        <div class="page-content">
+            <div class="section-header">
+                <h2>Shopping <span>Cart</span></h2>
+                <button class="btn-outline" onclick="clearCart()">Clear All</button>
+            </div>
+            <div id="cart-items"></div>
+            <div id="cart-summary-wrap"></div>
+        </div>
+    </div>
+
+    <!-- ===== ADMIN PAGE ===== -->
+    <div id="page-admin" class="page">
+        <div class="page-content">
+            <div class="section-header">
+                <h2>⚙️ Admin <span>Panel</span></h2>
+                <button class="btn-primary" onclick="openModal('add')">+ Add New Book</button>
+            </div>
+            <div class="admin-tabs">
+                <button class="admin-tab active" onclick="switchAdminTab('books',this)">📚 Manage Books</button>
+                <button class="admin-tab" onclick="switchAdminTab('inventory',this)">📦 Inventory</button>
+                <button class="admin-tab" onclick="switchAdminTab('admin-orders',this)">🧾 Orders</button>
+            </div>
+
+            <!-- MANAGE BOOKS TAB -->
+            <div id="tab-books" class="admin-panel active">
+                <div class="toolbar">
+                    <div class="search-wrap">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" id="admin-search" placeholder="Search books…" oninput="renderAdminBooks()" />
+                    </div>
+                </div>
+                <div class="admin-table-wrap">
+                    <table>
+                        <thead><tr><th></th><th>Title</th><th>Author</th><th>Genre</th><th>ISBN</th><th>Price</th><th>Stock</th><th>Actions</th></tr></thead>
+                        <tbody id="admin-books-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- INVENTORY TAB -->
+            <div id="tab-inventory" class="admin-panel">
+                <div class="admin-table-wrap">
+                    <table>
+                        <thead><tr><th></th><th>Title</th><th>Genre</th><th>Price</th><th>Stock</th><th>Status</th><th>Quick Update</th></tr></thead>
+                        <tbody id="inventory-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ORDERS TAB -->
+            <div id="tab-admin-orders" class="admin-panel">
+                <div id="admin-orders-list">
+                    <div style="text-align:center;padding:3rem;color:var(--text-muted)">
+                        <div style="font-size:3rem;margin-bottom:1rem">🧾</div>
+                        <div>No orders yet. Orders will appear here after customers checkout.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== BOOK FORM MODAL ===== -->
+    <div class="modal-overlay" id="book-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modal-title">Add New Book</h3>
+                <button class="modal-close" onclick="closeModal()">×</button>
+            </div>
+            <form id="book-form" onsubmit="saveBook(event)" novalidate>
+                <input type="hidden" id="f-id" />
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Book Title *</label>
+                        <input type="text" id="f-title" placeholder="e.g. Dune" />
+                        <div class="error" id="e-title">Title is required.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Author *</label>
+                        <input type="text" id="f-author" placeholder="e.g. Frank Herbert" />
+                        <div class="error" id="e-author">Author is required.</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Genre *</label>
+                        <select id="f-genre">
+                            <option value="">Select genre</option>
+                            <option>Fiction</option>
+                            <option>Non-Fiction</option>
+                            <option>Science</option>
+                            <option>History</option>
+                            <option>Technology</option>
+                        </select>
+                        <div class="error" id="e-genre">Please select a genre.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>ISBN *</label>
+                        <input type="text" id="f-isbn" placeholder="e.g. 978-3-16-148410-0" />
+                        <div class="error" id="e-isbn">Enter a valid ISBN.</div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Price (₱) *</label>
+                        <input type="number" id="f-price" placeholder="e.g. 599" min="1" max="50000" />
+                        <div class="error" id="e-price">Price must be ₱1–₱50,000.</div>
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Quantity *</label>
+                        <input type="number" id="f-stock" placeholder="e.g. 10" min="0" />
+                        <div class="error" id="e-stock">Stock cannot be negative.</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Image Filename (from /images/ folder)</label>
+                    <input type="text" id="f-image" placeholder="e.g. dune.jpg" />
+                </div>
+                <div class="form-group">
+                    <label>Description</label>
+                    <textarea id="f-desc" placeholder="Brief description of the book…"></textarea>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn-outline" onclick="closeModal()">Cancel</button>
+                    <button type="submit" class="btn-primary" id="save-btn">Save Book</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== BOOK DETAIL MODAL ===== -->
+    <div class="modal-overlay" id="detail-modal">
+        <div class="detail-modal" style="position:relative">
+            <button class="detail-close" onclick="closeDetail()">×</button>
+            <div class="detail-content" id="detail-content"></div>
+        </div>
+    </div>
+
+    <div id="toast"><span id="t-icon"></span> <span id="t-msg"></span></div>
+
+    <script>
+        const API_URL = 'https://localhost:7106/api/Books';
+
+        const EMOJIS = { Fiction: '📖', 'Non-Fiction': '📚', Science: '🔬', History: '🏛️', Technology: '💻' };
+        const COLORS = { Fiction: '#1a2a3a', 'Non-Fiction': '#1a3a2a', Science: '#2a1a3a', History: '#3a2a1a', Technology: '#1a3a3a' };
+        const RATINGS = ['⭐⭐⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐⭐⭐', '⭐⭐⭐⭐⭐', '⭐⭐⭐⭐'];
+
+        // Map book titles to image files
+        const IMAGE_MAP = {
+            'Dune': 'dune.jpg',
+            'Game of Thrones': 'gameofthrones.jpg',
+            'The Chronicles of Narnia': 'narna.jpg',
+            'Percy Jackson': 'percy.jpg',
+            'The Name of the Wind': 'wind.jpg',
+            'The Woman in the Window': 'thewomaninthewindow.jpg',
+            'The Silence of the Lambs': 'thesilenceofthelambs.jpg',
+            'The Girl with the Dragon Tattoo': 'thegirlwiththedragontattoo.jpg',
+            'Gone Girl': 'gonegirl.jpg',
+            'The Da Vinci Code': 'davincicode.jpg',
+            'Murder of the Orient Express': 'murderoftheorientexpress.jpg',
+            };
+
+        let books = [];
+        let cart = [];
+        let orders = [];
+        let editingId = null;
+
+        function getImage(book) {
+            if (book.imageUrl) return '/images/' + book.imageUrl;
+            const mapped = IMAGE_MAP[book.title];
+            if (mapped) return '/images/' + mapped;
+            return null;
+        }
+
+        function imgTag(book, cls = '') {
+            const src = getImage(book);
+            if (src) return `<img src="${src}" alt="${esc(book.title)}" class="${cls}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+                                      <div class="book-cover-fallback" style="display:none">${EMOJIS[book.genre] || '📕'}</div>`;
+            return `<div class="book-cover-fallback">${EMOJIS[book.genre] || '📕'}</div>`;
+        }
+
+        // ===== PAGE NAV =====
+        function showPage(name, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('page-' + name).classList.add('active');
+            if (btn) btn.classList.add('active');
+            if (name === 'home') { renderFeatured(); renderBestsellers(); updateStats(); updateCategoryCounts(); }
+            if (name === 'shop') renderShop();
+            if (name === 'categories') renderCategories();
+            if (name === 'admin') { renderAdminBooks(); renderInventory(); }
+            if (name === 'cart') renderCart();
+            if (name === 'orders') renderOrders();
+            window.scrollTo(0, 0);
+        }
+
+        // ===== LOAD BOOKS =====
+        async function loadAndRenderBooks() {
+            try {
+                const res = await fetch(API_URL);
+                if (!res.ok) throw new Error();
+                books = await res.json();
+                renderFeatured();
+                renderBestsellers();
+                updateStats();
+                updateCategoryCounts();
+            } catch (err) {
+                toast('❌', 'Cannot connect to API. Is it running?', 'error');
+                document.getElementById('featured-books').innerHTML = '<div style="color:var(--danger);padding:2rem;grid-column:1/-1">❌ Cannot connect to API. Make sure it is running on https://localhost:7106</div>';
+                document.getElementById('bestseller-books').innerHTML = '';
+            }
+        }
+
+        // ===== BUILD CUSTOMER BOOK CARD =====
+        function buildCard(b, badge = '') {
+            const rating = RATINGS[b.id % RATINGS.length];
+            const src = getImage(b);
+            const coverHTML = src
+                ? `<img src="${src}" alt="${esc(b.title)}" style="width:100%;height:100%;object-fit:cover;transition:.3s" onerror="this.parentElement.innerHTML='<div class=book-cover-fallback>${EMOJIS[b.genre] || '📕'}</div>'"/>`
+                : `<div class="book-cover-fallback">${EMOJIS[b.genre] || '📕'}</div>`;
+            const badgeHTML = badge
+                ? `<div class="book-badge ${badge.cls}">${badge.text}</div>`
+                : b.stock === 0 ? `<div class="book-badge badge-sold">SOLD OUT</div>`
+                    : b.stock <= 3 ? `<div class="book-badge badge-low">LOW STOCK</div>` : '';
+            return `<div class="book-card">
+                                      <div class="book-cover" style="background:${COLORS[b.genre] || '#1a1a2a'}" onclick="openDetail(${b.id})" style="cursor:pointer">
+                                        ${coverHTML}${badgeHTML}
+                                      </div>
+                                      <div class="book-info" onclick="openDetail(${b.id})" style="cursor:pointer">
+                                        <div class="book-genre-tag">${b.genre}</div>
+                                        <div class="book-title">${esc(b.title)}</div>
+                                        <div class="book-author">by ${esc(b.author)}</div>
+                                        <div class="book-rating">${rating}</div>
+                                        <div class="book-meta">
+                                          <div class="book-price">₱${b.price.toLocaleString()}</div>
+                                          <div class="${b.stock > 0 ? 'in-stock' : 'out-stock'}">${b.stock > 0 ? b.stock + ' left' : 'Out of stock'}</div>
+                                        </div>
+                                      </div>
+                                      <div class="book-actions">
+                                        <button class="btn-sm btn-add" onclick="addToCart(${b.id})" ${b.stock === 0 ? 'disabled' : ''}>🛒 Add to Cart</button>
+                                      </div>
+                                    </div>`;
+        }
+
+        // ===== FEATURED & BESTSELLERS =====
+        function renderFeatured() {
+            const el = document.getElementById('featured-books');
+            if (!el) return;
+            const featured = books.filter(b => b.stock > 0).slice(0, 4);
+            el.innerHTML = featured.length ? featured.map(b => buildCard(b, { cls: 'badge-new', text: '⭐ FEATURED' })).join('') : '<div style="color:var(--text-muted);padding:2rem">No books available.</div>';
+        }
+        function renderBestsellers() {
+            const el = document.getElementById('bestseller-books');
+            if (!el) return;
+            const sellers = books.filter(b => b.stock > 0).slice(-4).reverse();
+            el.innerHTML = sellers.length ? sellers.map(b => buildCard(b, { cls: 'badge-hot', text: '🔥 HOT' })).join('') : '';
+        }
+
+        // ===== SHOP =====
+        function renderShop() {
+            const q = (document.getElementById('search-input') || { value: '' }).value.toLowerCase();
+            const genre = (document.getElementById('genre-filter') || { value: '' }).value;
+            const stock = (document.getElementById('stock-filter') || { value: '' }).value;
+            const filtered = books.filter(b =>
+                (!q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q))
+                && (!genre || b.genre === genre)
+                && (!stock || (stock === 'in' && b.stock > 0) || (stock === 'out' && b.stock === 0))
+            );
+            const grid = document.getElementById('shop-grid');
+            if (!grid) return;
+            grid.innerHTML = filtered.length ? filtered.map(b => buildCard(b)).join('') : '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-muted)">📭 No books found.</div>';
+        }
+
+        // ===== CATEGORIES =====
+        function renderCategories() {
+            const genre = (document.getElementById('cat-genre-filter') || { value: '' }).value;
+            const filtered = books.filter(b => !genre || b.genre === genre);
+            const label = document.getElementById('cat-label');
+            if (label) label.textContent = genre ? `Showing: ${genre} (${filtered.length} books)` : `Showing all ${filtered.length} books`;
+            const grid = document.getElementById('cat-grid');
+            if (!grid) return;
+            grid.innerHTML = filtered.length ? filtered.map(b => buildCard(b)).join('') : '<div style="grid-column:1/-1;text-align:center;padding:3rem;color:var(--text-muted)">📭 No books found.</div>';
+        }
+
+        function filterByGenre(genre) {
+            showPage('categories', document.querySelectorAll('.nav-btn')[2]);
+            setTimeout(() => {
+                const el = document.getElementById('cat-genre-filter');
+                if (el) { el.value = genre; renderCategories(); }
+            }, 100);
+        }
+
+        // ===== NAVBAR SEARCH =====
+        function navSearch() {
+            const q = document.getElementById('nav-search-input').value;
+            showPage('shop', document.querySelectorAll('.nav-btn')[1]);
+            setTimeout(() => {
+                const el = document.getElementById('search-input');
+                if (el) { el.value = q; renderShop(); }
+            }, 100);
+        }
+
+        // ===== BOOK DETAIL =====
+        function openDetail(id) {
+            const b = books.find(x => x.id === id);
+            if (!b) return;
+            const rating = RATINGS[b.id % RATINGS.length];
+            const src = getImage(b);
+            const imgHTML = src
+                ? `<img src="${src}" alt="${esc(b.title)}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.innerHTML='<div class=detail-image-fallback>${EMOJIS[b.genre] || '📕'}</div>'"/>`
+                : `<div class="detail-image-fallback">${EMOJIS[b.genre] || '📕'}</div>`;
+            document.getElementById('detail-content').innerHTML = `
+                                      <div class="detail-image" style="background:${COLORS[b.genre] || '#1a1a2a'}">${imgHTML}</div>
+                                      <div class="detail-info">
+                                        <div class="book-genre-tag">${b.genre}</div>
+                                        <h2>${esc(b.title)}</h2>
+                                        <div class="author">by ${esc(b.author)}</div>
+                                        <div class="rating">${rating}</div>
+                                        <div class="price">₱${b.price.toLocaleString()}</div>
+                                        <div class="desc">${esc(b.description || 'No description available.')}</div>
+                                        <div class="stock-info ${b.stock > 0 ? 'in-stock' : 'out-stock'}">${b.stock > 0 ? `✅ ${b.stock} copies in stock` : '❌ Out of stock'}</div>
+                                        <button class="btn-primary" style="width:100%;padding:.85rem" onclick="addToCart(${b.id});closeDetail()" ${b.stock === 0 ? 'disabled' : ''}>🛒 Add to Cart</button>
+                                      </div>`;
+            document.getElementById('detail-modal').classList.add('open');
+        }
+        function closeDetail() { document.getElementById('detail-modal').classList.remove('open'); }
+
+        // ===== ADMIN TABS =====
+        function switchAdminTab(tab, btn) {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.admin-panel').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-' + tab).classList.add('active');
+            if (tab === 'books') renderAdminBooks();
+            if (tab === 'inventory') renderInventory();
+        }
+
+        // ===== ADMIN BOOKS TABLE =====
+        function renderAdminBooks() {
+            const q = (document.getElementById('admin-search') || { value: '' }).value.toLowerCase();
+            const filtered = books.filter(b => !q || b.title.toLowerCase().includes(q) || b.author.toLowerCase().includes(q));
+            const tbody = document.getElementById('admin-books-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = filtered.map(b => {
+                const src = getImage(b);
+                const thumbHTML = src
+                    ? `<div class="book-thumb"><img src="${src}" onerror="this.parentElement.textContent='${EMOJIS[b.genre] || '📕'}'" /></div>`
+                    : `<div class="book-thumb">${EMOJIS[b.genre] || '📕'}</div>`;
+                return `<tr>
+                                        <td>${thumbHTML}</td>
+                                        <td><strong style="font-family:'Playfair Display',serif">${esc(b.title)}</strong></td>
+                                        <td>${esc(b.author)}</td>
+                                        <td><span style="background:rgba(201,168,76,.1);color:var(--accent);padding:.2rem .5rem;border-radius:4px;font-size:.75rem">${b.genre}</span></td>
+                                        <td style="font-family:monospace;font-size:.78rem;color:var(--text-muted)">${b.isbn}</td>
+                                        <td style="color:var(--accent);font-weight:700">₱${b.price.toLocaleString()}</td>
+                                        <td>${b.stock}</td>
+                                        <td>
+                                          <button class="btn-sm btn-edit" style="width:auto;padding:.3rem .75rem;margin-right:.3rem" onclick="openModal('edit',${b.id})">✏️ Edit</button>
+                                          <button class="btn-sm btn-del" style="width:auto;padding:.3rem .75rem" onclick="deleteBook(${b.id})">🗑️ Delete</button>
+                                        </td>
+                                      </tr>`;
+            }).join('');
+        }
+
+        // ===== INVENTORY TABLE =====
+        function renderInventory() {
+            const tbody = document.getElementById('inventory-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = books.map(b => {
+                const src = getImage(b);
+                const thumbHTML = src
+                    ? `<div class="book-thumb"><img src="${src}" onerror="this.parentElement.textContent='${EMOJIS[b.genre] || '📕'}'" /></div>`
+                    : `<div class="book-thumb">${EMOJIS[b.genre] || '📕'}</div>`;
+                return `<tr>
+                                        <td>${thumbHTML}</td>
+                                        <td><strong style="font-family:'Playfair Display',serif">${esc(b.title)}</strong></td>
+                                        <td>${b.genre}</td>
+                                        <td style="color:var(--accent);font-weight:600">₱${b.price.toLocaleString()}</td>
+                                        <td><strong style="font-size:1rem">${b.stock}</strong></td>
+                                        <td><span class="badge ${b.stock === 0 ? 'badge-warn' : b.stock <= 3 ? 'badge-ok' : 'badge-active'}">${b.stock === 0 ? 'OUT OF STOCK' : b.stock <= 3 ? 'LOW STOCK' : 'IN STOCK'}</span></td>
+                                        <td>
+                                          <div style="display:flex;gap:.4rem;align-items:center">
+                                            <button onclick="quickStock(${b.id},-1)" class="qty-btn">−</button>
+                                            <span style="min-width:28px;text-align:center;font-weight:700">${b.stock}</span>
+                                            <button onclick="quickStock(${b.id},1)" class="qty-btn">+</button>
+                                          </div>
+                                        </td>
+                                      </tr>`;
+            }).join('');
+        }
+
+        async function quickStock(id, delta) {
+            const b = books.find(x => x.id === id);
+            if (!b) return;
+            const newStock = b.stock + delta;
+            if (newStock < 0) { toast('⚠️', 'Stock cannot be negative!', 'error'); return; }
+            try {
+                const res = await fetch(`${API_URL}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ...b, stock: newStock })
+                });
+                if (res.ok) { b.stock = newStock; renderInventory(); updateStats(); toast('✅', `Stock updated: ${b.title}`, 'success'); }
+            } catch (err) { toast('❌', 'Cannot connect to API.', 'error'); }
+        }
+
+        // ===== ORDERS =====
+        function renderOrders() {
+            const el = document.getElementById('orders-list');
+            if (!el) return;
+            if (!orders.length) {
+                el.innerHTML = `<div style="text-align:center;padding:4rem;color:var(--text-muted)">
+                                        <div style="font-size:4rem;margin-bottom:1rem">📦</div>
+                                        <div style="font-size:1.1rem;margin-bottom:.5rem">No orders yet!</div>
+                                        <div style="font-size:.875rem;margin-bottom:2rem">Your completed purchases will appear here.</div>
+                                        <button class="btn-primary" onclick="showPage('shop',document.querySelectorAll('.nav-btn')[1])">Start Shopping</button>
+                                      </div>`; return;
+            }
+            el.innerHTML = orders.map(o => `
+                                      <div class="order-card">
+                                        <div class="order-header">
+                                          <span class="order-id">Order #${o.id} · ${o.date}</span>
+                                          <span class="order-status">✅ Completed</span>
+                                        </div>
+                                        <div class="order-items">${o.items.map(i => `${i.title} x${i.qty}`).join(', ')}</div>
+                                        <div class="order-total">Total: ₱${o.total.toLocaleString()}</div>
+                                      </div>`).join('');
+        }
+
+        // ===== CART =====
+        function addToCart(id) {
+            const book = books.find(b => b.id === id);
+            if (!book || book.stock === 0) { toast('❌', 'Out of stock!', 'error'); return; }
+            const item = cart.find(c => c.id === id);
+            if (item) {
+                if (item.qty >= book.stock) { toast('⚠️', `Only ${book.stock} available!`, 'error'); return; }
+                item.qty++;
+            } else { cart.push({ id, qty: 1 }); }
+            updateCartCount();
+            toast('✅', `"${book.title}" added to cart!`, 'success');
+            updateStats();
+        }
+
+        function renderCart() {
+            const wrap = document.getElementById('cart-items');
+            const sumWrap = document.getElementById('cart-summary-wrap');
+            if (!cart.length) {
+                wrap.innerHTML = `<div class="cart-empty"><div style="font-size:4rem">🛒</div><div style="font-size:1.1rem;margin:.5rem 0">Your cart is empty.</div><br/><button class="btn-primary" onclick="showPage('shop',document.querySelectorAll('.nav-btn')[1])">Browse Books</button></div>`;
+                sumWrap.innerHTML = ''; return;
+            }
+            wrap.innerHTML = cart.map(item => {
+                const b = books.find(x => x.id === item.id);
+                if (!b) return '';
+                const src = getImage(b);
+                const imgHTML = src ? `<img src="${src}" style="width:100%;height:100%;object-fit:cover" onerror="this.parentElement.textContent='${EMOJIS[b.genre] || '📕'}'">` : `${EMOJIS[b.genre] || '📕'}`;
+                return `<div class="cart-item">
+                                        <div class="cart-item-img">${imgHTML}</div>
+                                        <div class="cart-item-info">
+                                          <div class="cart-item-title">${esc(b.title)}</div>
+                                          <div class="cart-item-author">by ${esc(b.author)} · ${b.genre}</div>
+                                        </div>
+                                        <div class="qty-control">
+                                          <button class="qty-btn" onclick="changeQty(${b.id},-1)">−</button>
+                                          <span class="qty-num">${item.qty}</span>
+                                          <button class="qty-btn" onclick="changeQty(${b.id},1)">+</button>
+                                        </div>
+                                        <div class="cart-item-price">₱${(b.price * item.qty).toLocaleString()}</div>
+                                        <button class="cart-remove" onclick="removeFromCart(${b.id})">×</button>
+                                      </div>`;
+            }).join('');
+            const sub = cart.reduce((s, c) => { const b = books.find(x => x.id === c.id); return s + (b ? b.price * c.qty : 0); }, 0);
+            const ship = sub > 0 ? 150 : 0;
+            sumWrap.innerHTML = `<div class="cart-summary">
+                                      <div class="summary-row"><span>Subtotal</span><span>₱${sub.toLocaleString()}</span></div>
+                                      <div class="summary-row"><span>Shipping</span><span>₱${ship.toLocaleString()}</span></div>
+                                      <div class="summary-row total"><span>Total</span><span class="amount">₱${(sub + ship).toLocaleString()}</span></div>
+                                      <br/><button class="btn-primary" style="width:100%;padding:.9rem;font-size:1rem" onclick="checkout()">Proceed to Checkout →</button>
+                                    </div>`;
+        }
+
+        function changeQty(id, delta) {
+            const item = cart.find(c => c.id === id);
+            const book = books.find(b => b.id === id);
+            if (!item) return;
+            const nq = item.qty + delta;
+            if (nq < 1) { removeFromCart(id); return; }
+            if (nq > book.stock) { toast('⚠️', `Only ${book.stock} in stock!`, 'error'); return; }
+            item.qty = nq;
+            updateCartCount(); renderCart(); updateStats();
+        }
+        function removeFromCart(id) { cart = cart.filter(c => c.id !== id); updateCartCount(); renderCart(); updateStats(); }
+        function clearCart() { cart = []; updateCartCount(); renderCart(); updateStats(); toast('🗑️', 'Cart cleared.', 'success'); }
+
+        function checkout() {
+            const sub = cart.reduce((s, c) => { const b = books.find(x => x.id === c.id); return s + (b ? b.price * c.qty : 0); }, 0);
+            const order = {
+                id: Date.now(),
+                date: new Date().toLocaleDateString('en-PH'),
+                items: cart.map(c => ({ title: books.find(b => b.id === c.id)?.title || '', qty: c.qty })),
+                total: sub + 150
+            };
+            orders.unshift(order);
+            cart = [];
+            updateCartCount(); renderCart(); updateStats();
+            showPage('orders', document.querySelectorAll('.nav-btn')[3]);
+            toast('🎉', 'Order placed! Thank you for your purchase!', 'success');
+        }
+
+        function updateCartCount() {
+            const t = cart.reduce((s, c) => s + c.qty, 0);
+            document.getElementById('cart-count').textContent = t;
+            const sc = document.getElementById('stat-cart');
+            if (sc) sc.textContent = t;
+        }
+
+        // ===== MODAL =====
+        function openModal(mode, id = null) {
+            editingId = null;
+            clearFormErrors();
+            document.getElementById('book-form').reset();
+            if (mode === 'edit' && id) {
+                const b = books.find(x => x.id === id);
+                if (!b) return;
+                editingId = id;
+                document.getElementById('modal-title').textContent = 'Edit Book';
+                document.getElementById('save-btn').textContent = 'Update Book';
+                document.getElementById('f-title').value = b.title;
+                document.getElementById('f-author').value = b.author;
+                document.getElementById('f-genre').value = b.genre;
+                document.getElementById('f-isbn').value = b.isbn;
+                document.getElementById('f-price').value = b.price;
+                document.getElementById('f-stock').value = b.stock;
+                document.getElementById('f-image').value = b.imageUrl || '';
+                document.getElementById('f-desc').value = b.description || '';
+            } else {
+                document.getElementById('modal-title').textContent = 'Add New Book';
+                document.getElementById('save-btn').textContent = 'Save Book';
+            }
+            document.getElementById('book-modal').classList.add('open');
+        }
+        function closeModal() { document.getElementById('book-modal').classList.remove('open'); }
+
+        // ===== SAVE BOOK =====
+        async function saveBook(e) {
+            e.preventDefault();
+            if (!validate()) return;
+            const data = {
+                title: document.getElementById('f-title').value.trim(),
+                author: document.getElementById('f-author').value.trim(),
+                genre: document.getElementById('f-genre').value,
+                isbn: document.getElementById('f-isbn').value.trim(),
+                price: parseFloat(document.getElementById('f-price').value),
+                stock: parseInt(document.getElementById('f-stock').value),
+                imageUrl: document.getElementById('f-image').value.trim(),
+                description: document.getElementById('f-desc').value.trim(),
+            };
+            try {
+                let res;
+                if (editingId) {
+                    res = await fetch(`${API_URL}/${editingId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: editingId, ...data }) });
+                } else {
+                    res = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+                }
+                if (res.ok) {
+                    toast('✅', editingId ? `"${data.title}" updated!` : `"${data.title}" added!`, 'success');
+                    closeModal();
+                    await reloadBooks();
+                } else {
+                    const err = await res.json();
+                    toast('❌', err.message || 'Something went wrong.', 'error');
+                }
+            } catch (err) { toast('❌', 'Cannot connect to API.', 'error'); }
+        }
+
+        // ===== DELETE =====
+        async function deleteBook(id) {
+            const book = books.find(b => b.id === id);
+            if (!book || !confirm(`Delete "${book.title}"?`)) return;
+            try {
+                const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    cart = cart.filter(c => c.id !== id);
+                    updateCartCount();
+                    toast('🗑️', `"${book.title}" deleted.`, 'success');
+                    await reloadBooks();
+                }
+            } catch (err) { toast('❌', 'Cannot connect to API.', 'error'); }
+        }
+
+        async function reloadBooks() {
+            try {
+                const res = await fetch(API_URL);
+                if (!res.ok) throw new Error();
+                books = await res.json();
+                renderFeatured(); renderBestsellers();
+                renderShop(); renderCategories();
+                renderAdminBooks(); renderInventory();
+                updateStats(); updateCategoryCounts();
+            } catch (err) { toast('❌', 'Cannot connect to API.', 'error'); }
+        }
+
+        // ===== VALIDATION =====
+        function validate() {
+            let ok = true; clearFormErrors();
+            const title = document.getElementById('f-title').value.trim();
+            const author = document.getElementById('f-author').value.trim();
+            const genre = document.getElementById('f-genre').value;
+            const isbn = document.getElementById('f-isbn').value.trim();
+            const price = parseFloat(document.getElementById('f-price').value);
+            const stock = parseInt(document.getElementById('f-stock').value);
+            if (!title) { setErr('title', 'Title is required.'); ok = false; }
+            if (!author) { setErr('author', 'Author is required.'); ok = false; }
+            if (!genre) { setErr('genre', 'Please select a genre.'); ok = false; }
+            if (!isbn || isbn.length < 5) { setErr('isbn', 'Enter a valid ISBN.'); ok = false; }
+            if (isNaN(price) || price < 1 || price > 50000) { setErr('price', 'Price must be ₱1–₱50,000.'); ok = false; }
+            if (isNaN(stock) || stock < 0) { setErr('stock', 'Stock cannot be negative.'); ok = false; }
+            return ok;
+        }
+        function setErr(f, m) { document.getElementById('f-' + f).closest('.form-group').classList.add('has-error'); document.getElementById('e-' + f).textContent = m; }
+        function clearFormErrors() { document.querySelectorAll('.form-group.has-error').forEach(g => g.classList.remove('has-error')); }
+
+        // ===== STATS =====
+        function updateStats() {
+            const st = document.getElementById('stat-total');
+            const si = document.getElementById('stat-instock');
+            if (st) st.textContent = books.length;
+            if (si) si.textContent = books.filter(b => b.stock > 0).length;
+        }
+        function updateCategoryCounts() {
+            const counts = { Fiction: 0, 'Non-Fiction': 0, Science: 0, History: 0, Technology: 0 };
+            books.forEach(b => { if (counts[b.genre] !== undefined) counts[b.genre]++; });
+            const map = { 'Fiction': 'cat-fiction', 'Non-Fiction': 'cat-nonfiction', 'Science': 'cat-science', 'History': 'cat-history', 'Technology': 'cat-tech' };
+            Object.entries(map).forEach(([g, id]) => { const el = document.getElementById(id); if (el) el.textContent = counts[g] + ' books'; });
+        }
+
+        // ===== TOAST =====
+        function toast(icon, msg, type = 'success') {
+            const el = document.getElementById('toast');
+            document.getElementById('t-icon').textContent = icon;
+            document.getElementById('t-msg').textContent = msg;
+            el.className = 'show ' + type;
+            clearTimeout(el._t);
+            el._t = setTimeout(() => el.className = '', 3000);
+        }
+
+        function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+        document.getElementById('book-modal').addEventListener('click', function (e) { if (e.target === this) closeModal(); });
+        document.getElementById('detail-modal').addEventListener('click', function (e) { if (e.target === this) closeDetail(); });
+
+        // ===== INIT =====
+        loadAndRenderBooks();
+    </script>
+</body>
+</html>
